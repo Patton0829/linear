@@ -1,0 +1,8 @@
+{
+  "name": "linear",
+  "displayName": "SGD 逻辑回归故障诊断",
+  "version": "1.0.0",
+  "type": "python",
+  "entry": "train.py",
+  "description": "对 24×24 时频图像素标准化后训练 SGD 多分类逻辑回归。每个曲线点对应一次数据遍历。"
+}
