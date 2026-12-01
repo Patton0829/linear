@@ -6,11 +6,19 @@ from sklearn.linear_model import SGDClassifier
 from sklearn.preprocessing import StandardScaler
 from threadpoolctl import threadpool_limits
 
+from artifacts import publish_model
 from common import run_training
 
 
+IMAGE_SIZE = 24
+
+
+def extract_features(pixels):
+    return pixels.reshape(len(pixels), -1)
+
+
 def train(dataset, epochs, seed, output):
-    features = dataset.pixels.reshape(len(dataset.pixels), -1)
+    features = extract_features(dataset.pixels)
     training = dataset.training
     labels = np.arange(len(dataset.classes))
     model = SGDClassifier(
@@ -29,9 +37,10 @@ def train(dataset, epochs, seed, output):
             model.partial_fit(fitted_features, fitted_labels, classes=labels)
             probabilities = model.predict_proba(features)
             output.log_probabilities(dataset, probabilities)
-        joblib.dump({"scaler": scaler, "estimator": model}, output.directory / "model.joblib", compress=3)
+        publish_model(output.artifact_root, "linear", dataset.classes, dataset.labels,
+                      lambda path: joblib.dump({"scaler": scaler, "estimator": model}, path, compress=3))
     return probabilities
 
 
 if __name__ == "__main__":
-    run_training("linear", 24, train)
+    run_training("linear", IMAGE_SIZE, train)
