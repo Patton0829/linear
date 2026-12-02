@@ -8,12 +8,16 @@ from common import load_validation
 from train import IMAGE_SIZE, extract_features
 
 
-def predict(model_path, pixels):
+def load_predictor(model_path):
     model = joblib.load(model_path)
-    with threadpool_limits(limits=2):
-        features = model["scaler"].transform(extract_features(pixels))
-        return model["estimator"].predict_proba(features)
+
+    def predict(pixels):
+        with threadpool_limits(limits=2):
+            features = model["scaler"].transform(extract_features(pixels))
+            return model["estimator"].predict_proba(features)
+
+    return predict
 
 
 if __name__ == "__main__":
-    run_prediction("linear", IMAGE_SIZE, predict, load_validation)
+    run_prediction("linear", IMAGE_SIZE, load_predictor, load_validation)
